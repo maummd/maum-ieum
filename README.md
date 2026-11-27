@@ -1,2 +1,8 @@
-# maum-ieum
-maum-ieum
+# 마음 이음 (com.maumm.ieum)
+
+자살위기 대응 · 보호자 교육 · 마음 연습(게임형 CBT) · 입원과 내 권리 · 절차조력 안내 앱입니다. (개발: maumm.org)
+
+- 웹앱: https://maummd.github.io/ieum/
+- 안드로이드: 이 저장소의 GitHub Actions가 `latest` 릴리스에 `maumieum-release.apk` · `.aab`를 올립니다.
+- 기록(안전계획 · 내 뜻 메모 · 게임 기록)은 그 기기 안에만 저장되고 서버로 보내지 않습니다.
+- 연구 기반 시제품이며 법률 자문이나 의료 판단을 대신하지 않습니다. 위급하면 119 · 112, 상담은 109 · 1577-0199.
