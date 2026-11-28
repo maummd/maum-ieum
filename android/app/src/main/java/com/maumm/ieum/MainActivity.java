@@ -88,7 +88,9 @@ public class MainActivity extends Activity {
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
                 if (HOST.equals(uri.getHost())) return false;
-                try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); } catch (Exception ignored) { }
+                // 전화번호는 바로 전화 앱(번호가 입력된 상태)으로 엽니다.
+                String sc = uri.getScheme();
+                try { startActivity(new Intent("tel".equals(sc) ? Intent.ACTION_DIAL : Intent.ACTION_VIEW, uri)); } catch (Exception ignored) { }
                 return true;
             }
         });
