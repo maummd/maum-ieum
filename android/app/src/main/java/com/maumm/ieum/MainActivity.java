@@ -37,6 +37,8 @@ import java.nio.charset.StandardCharsets;
  *  - 노래 링크(유튜브 · 스포티파이)는 휴대폰의 해당 앱이나 브라우저로 엽니다.
  */
 public class MainActivity extends Activity {
+    private android.webkit.PermissionRequest pendingMic;
+
     private static final String HOST = "appassets.androidplatform.net";
     private static final int REQ_PICK = 1001;
     private static final int REQ_SAVE = 1002;
@@ -98,6 +100,19 @@ public class MainActivity extends Activity {
 
         // <input type="file"> 를 누르면 휴대폰의 파일 고르기 화면을 엽니다.
         webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onPermissionRequest(final android.webkit.PermissionRequest request) {
+                // 녹음(마이크)만 허용: 앱 권한이 없으면 먼저 물어보고, 허락하면 웹 화면에 넘겨줘요
+                boolean wantsMic = false;
+                for (String r : request.getResources()) if (android.webkit.PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(r)) wantsMic = true;
+                if (!wantsMic) { request.deny(); return; }
+                if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                    pendingMic = request;
+                    requestPermissions(new String[]{ android.Manifest.permission.RECORD_AUDIO }, 3001);
+                    return;
+                }
+                request.grant(new String[]{ android.webkit.PermissionRequest.RESOURCE_AUDIO_CAPTURE });
+            }
             @Override
             public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
                 return openChooser(callback, params);
@@ -294,5 +309,15 @@ public class MainActivity extends Activity {
         }
         chooseCb.onReceiveValue(r);
         chooseCb = null; cameraUri = null;
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
+        super.onRequestPermissionsResult(code, perms, res);
+        if (code == 3001 && pendingMic != null) {
+            if (res.length > 0 && res[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) pendingMic.grant(new String[]{ android.webkit.PermissionRequest.RESOURCE_AUDIO_CAPTURE });
+            else { pendingMic.deny(); Toast.makeText(this, "마이크 권한이 없어 녹음할 수 없어요. 음성 파일을 올려 주세요.", Toast.LENGTH_LONG).show(); }
+            pendingMic = null;
+        }
     }
 }
